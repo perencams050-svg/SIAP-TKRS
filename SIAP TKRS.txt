@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIAP TKRS - Sistem Informasi Dokumen Akreditasi Rumah Sakit</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f4f7fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .navbar-hospital {
+      background: linear-gradient(135deg, #0b4f6c 0%, #01baef 100%);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0b4f6c 0%, #12739c 55%, #01baef 100%);
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 430px;
+      border: none;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+    }
+    .stat-card {
+      border: none;
+      border-radius: 12px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+    .icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    .ep-info-box {
+      background-color: #eef7ff;
+      border-left: 4px solid #0d6efd;
+      border-radius: 6px;
+    }
+    .dropzone-pc {
+      border: 2px dashed #9ec5fe;
+      background-color: #f8fbff;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dropzone-pc:hover, .dropzone-pc.dragover {
+      border-color: #0d6efd;
+      background-color: #e7f1ff;
+    }
+    .table-container {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .badge-regulasi { background-color: #cfe2ff; color: #084298; }
+    .badge-bukti { background-color: #d1e7dd; color: #0f5132; }
+    .badge-lainnya { background-color: #e2e3e5; color: #41464b; }
+  </style>
+</head>
+<body>
+
+  <!-- LAYAR LOGIN -->
+  <div id="loginScreen" class="login-wrapper">
+    <div class="card login-card p-4 bg-white">
+      <div class="text-center mb-4">
+        <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary mb-2" style="width: 64px; height: 64px;">
+          <i class="bi bi-hospital-fill fs-2"></i>
+        </div>
+        <h4 class="fw-bold text-dark mb-1">SIAP TKRS</h4>
+        <p class="text-muted small mb-0">Sistem Informasi Dokumen Akreditasi Rumah Sakit (Tata Kelola Rumah Sakit)</p>
+      </div>
+
+      <div id="loginAlert"></div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Username</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+            <input type="text" class="form-control" id="loginUsername" placeholder="Contoh: admin_tkrs" required autofocus>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold small">Password</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+            <input type="password" class="form-control" id="loginPassword" placeholder="Masukkan password" required>
+          </div>
+        </div>
+
+        <button type="submit" id="btnLoginSubmit" class="btn btn-primary w-100 fw-semibold py-2">
+          <i class="bi bi-box-arrow-in-right me-1"></i> Masuk Aplikasi
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA (SETELAH LOGIN) -->
+  <div id="mainApp" class="d-none">
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark navbar-hospital mb-4">
+      <div class="container-fluid px-4">
+        <span class="navbar-brand mb-0 h1 d-flex align-items-center gap-2">
+          <i class="bi bi-hospital-fill fs-3"></i>
+          <div>
+            <div class="fw-bold fs-5">SIAP TKRS</div>
+            <div class="small fw-normal opacity-75" style="font-size: 0.78rem;">Sistem Informasi Dokumen Akreditasi Rumah Sakit (Tata Kelola Rumah Sakit)</div>
+          </div>
+        </span>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="badge bg-light text-dark py-2 px-3" id="badgeUserInfo">
+            <i class="bi bi-person-badge me-1 text-primary"></i> <span id="navUserName">-</span> (<span id="navUserUnit">-</span>)
+          </span>
+          <button id="btnKelolaAkun" class="btn btn-warning btn-sm fw-semibold d-none" data-bs-toggle="modal" data-bs-target="#modalAkun">
+            <i class="bi bi-people-fill me-1"></i> Akun & Unit Kerja
+          </button>
+          <a id="linkFolderInduk" href="#" target="_blank" class="btn btn-outline-light btn-sm d-none">
+            <i class="bi bi-folder2-open me-1"></i> <span id="labelFolderInduk">Folder Drive</span>
+          </a>
+          <button class="btn btn-light btn-sm fw-semibold text-primary" onclick="loadData()">
+            <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+          </button>
+          <button class="btn btn-outline-light btn-sm" onclick="handleLogout()" title="Keluar">
+            <i class="bi bi-box-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container-fluid px-4 pb-5">
+
+      <!-- Alert Notifikasi -->
+      <div id="alertContainer"></div>
+
+      <!-- Dashboard Ringkasan (4 Cards) -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3 col-sm-6">
+          <div class="card stat-card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+              <div>
+                <div class="text-muted small fw-semibold text-uppercase">Total EP TKRS (1–16)</div>
+                <h2 class="fw-bold mb-0 mt-1 text-dark" id="statTotalEp">0</h2>
+              </div>
+              <div class="icon-box bg-primary bg-opacity-10 text-primary">
+                <i class="bi bi-journal-check"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+          <div class="card stat-card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+              <div>
+                <div class="text-muted small fw-semibold text-uppercase">EP Sudah Terisi</div>
+                <h2 class="fw-bold mb-0 mt-1 text-success" id="statEpTerisi">0</h2>
+              </div>
+              <div class="icon-box bg-success bg-opacity-10 text-success">
+                <i class="bi bi-file-earmark-check-fill"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+          <div class="card stat-card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+              <div>
+                <div class="text-muted small fw-semibold text-uppercase">EP Belum Terisi</div>
+                <h2 class="fw-bold mb-0 mt-1 text-danger" id="statEpBelum">0</h2>
+              </div>
+              <div class="icon-box bg-danger bg-opacity-10 text-danger">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+          <div class="card stat-card shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="text-muted small fw-semibold text-uppercase">Kesiapan Dokumen</div>
+                <span class="fw-bold text-info fs-5" id="statPersen">0%</span>
+              </div>
+              <div class="progress" style="height: 12px; border-radius: 8px;">
+                <div id="statProgressBar" class="progress-bar bg-info progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+              </div>
+              <div class="small text-muted mt-2" id="statKeterangan">Memuat status kesiapan...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Kolom Kiri: Form Upload Dokumen dari PC / Laptop -->
+        <div class="col-lg-5">
+          <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+              <h5 class="mb-0 fw-bold text-primary" id="formTitle">
+                <i class="bi bi-laptop me-2"></i>Unggah Dokumen dari PC / Laptop
+              </h5>
+              <button type="button" id="btnBatalGanti" class="btn btn-outline-secondary btn-sm d-none" onclick="resetFormMode()">
+                Batal Ganti
+              </button>
+            </div>
+            <div class="card-body">
+              <form id="uploadForm" onsubmit="handleUpload(event)">
+                <input type="hidden" id="replaceRowNumber" value="">
+
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">1. Pilih Standar TKRS <span class="text-danger">*</span></label>
+                  <select class="form-select" id="selectStandar" required onchange="onStandarChange()">
+                    <option value="">-- Pilih Standar TKRS 1 s.d. TKRS 16 --</option>
+                  </select>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">2. Pilih Elemen Penilaian (EP) <span class="text-danger">*</span></label>
+                  <select class="form-select" id="selectEp" required disabled onchange="onEpChange()">
+                    <option value="">-- Pilih Standar Terlebih Dahulu --</option>
+                  </select>
+                </div>
+
+                <div id="epDetailBox" class="ep-info-box p-3 mb-3 d-none">
+                  <div class="fw-bold text-primary small mb-1"><i class="bi bi-info-circle-fill me-1"></i> Uraian Elemen Penilaian:</div>
+                  <p id="textUraianEp" class="small mb-2 text-dark"></p>
+                  <div class="fw-bold text-success small mb-1"><i class="bi bi-list-check me-1"></i> Kelengkapan Bukti / Dokumen Diminta:</div>
+                  <p id="textDokumenWajib" class="small mb-0 text-secondary"></p>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">3. Judul / Nama Dokumen <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="inputNamaDokumen" placeholder="Contoh: SK Penetapan Dewan Pengawas RS" required>
+                </div>
+
+                <div class="row g-2 mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">4. Jenis Dokumen <span class="text-danger">*</span></label>
+                    <select class="form-select" id="selectJenisDokumen" required>
+                      <option value="Regulasi">Regulasi (R)</option>
+                      <option value="Bukti Pelaksanaan">Bukti Pelaksanaan (D)</option>
+                      <option value="Dokumen Lainnya">Dokumen Lainnya</option>
+                    </select>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">5. Pengunggah & Unit Kerja <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="inputPengunggah" placeholder="Nama / Unit Kerja" required>
+                  </div>
+                </div>
+
+                <!-- Area Pilih / Drag & Drop File dari PC / Laptop -->
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">6. Pilih File dari PC / Laptop <span class="text-danger">*</span></label>
+                  <div id="dropzonePc" class="dropzone-pc mb-2" onclick="document.getElementById('inputFile').click()">
+                    <i class="bi bi-pc-display fs-3 text-primary d-block mb-1"></i>
+                    <div class="small fw-semibold text-dark">Klik untuk memilih file dari PC/Laptop atau seret (drag & drop) file ke sini</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">PDF, Word (.doc/.docx), Excel (.xls/.xlsx), Gambar (.jpg/.png) • Maks. 15 MB</div>
+                  </div>
+                  <input class="form-control d-none" type="file" id="inputFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" onchange="onFileSelected()">
+                  <div id="selectedFileInfo" class="alert alert-light border py-2 px-3 small d-none d-flex justify-content-between align-items-center mb-0">
+                    <div>
+                      <i class="bi bi-file-earmark-check text-success me-1"></i>
+                      <span id="fileInfoName" class="fw-semibold"></span>
+                      <span id="fileInfoSize" class="text-muted ms-1"></span>
+                    </div>
+                    <button type="button" class="btn-close" style="font-size: 0.65rem;" onclick="clearSelectedFile()" title="Batalkan file"></button>
+                  </div>
+                </div>
+
+                <div id="uploadProgressWrapper" class="mb-3 d-none">
+                  <div class="d-flex justify-content-between small fw-semibold text-primary mb-1">
+                    <span><i class="bi bi-arrow-repeat me-1"></i> Mengunggah file dari PC/Laptop ke Google Drive...</span>
+                    <span id="uploadProgressText">Memproses...</span>
+                  </div>
+                  <div class="progress" style="height: 10px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" style="width: 100%"></div>
+                  </div>
+                </div>
+
+                <div class="d-grid">
+                  <button type="submit" id="btnSubmitUpload" class="btn btn-primary fw-semibold py-2">
+                    <i class="bi bi-cloud-upload me-2"></i>Unggah & Simpan Dokumen
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Tabel Monitoring & Pencarian -->
+        <div class="col-lg-7">
+          <div class="table-container p-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <h5 class="mb-0 fw-bold text-dark">
+                <i class="bi bi-table me-2 text-primary"></i>Monitoring Dokumen Terunggah
+              </h5>
+              <span class="badge bg-secondary" id="badgeTotalFile">0 Dokumen</span>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-md-5">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                  <input type="text" id="searchInput" class="form-control" placeholder="Cari EP, nama dokumen, pengunggah..." onkeyup="renderTable()">
+                </div>
+              </div>
+              <div class="col-md-4">
+                <select id="filterStandarTable" class="form-select form-select-sm" onchange="renderTable()">
+                  <option value="">Semua Standar TKRS</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <select id="sortOrderTable" class="form-select form-select-sm" onchange="renderTable()">
+                  <option value="ep_asc" selected>Urut: TKRS 1 → 16 (EP 1...)</option>
+                  <option value="ep_desc">Urut: TKRS 16 → 1</option>
+                  <option value="newest">Urut: Terbaru Diunggah</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+              <table class="table table-hover align-middle small">
+                <thead class="table-light sticky-top">
+                  <tr>
+                    <th>EP</th>
+                    <th>Dokumen & File</th>
+                    <th>Jenis</th>
+                    <th>Pengunggah & Waktu</th>
+                    <th>Status</th>
+                    <th class="text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tableBody">
+                  <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">
+                      <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                      Memuat data akreditasi TKRS...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DAFTAR AKUN PENGGUNA & UNIT KERJA (ADMIN) -->
+  <div class="modal fade" id="modalAkun" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-people-fill me-2"></i>Daftar Akun Pengguna & Unit Kerja</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="modalAkunAlert"></div>
+
+          <form id="akunForm" onsubmit="handleSaveAccount(event)" class="border rounded-3 p-3 bg-light mb-4">
+            <div class="fw-bold small text-primary mb-2">Tambah / Perbarui Akun Unit Kerja</div>
+            <div class="row g-2">
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Username *</label>
+                <input type="text" class="form-control form-control-sm" id="accUsername" placeholder="misal: unit_farmasi" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Password</label>
+                <input type="password" class="form-control form-control-sm" id="accPassword" placeholder="Isi untuk akun baru / reset">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Nama Pengguna *</label>
+                <input type="text" class="form-control form-control-sm" id="accNama" placeholder="Nama lengkap / PIC" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Unit Kerja *</label>
+                <input type="text" class="form-control form-control-sm" id="accUnit" placeholder="Instalasi / Bidang" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Role</label>
+                <select class="form-select form-select-sm" id="accRole">
+                  <option value="User">User (Unit Kerja)</option>
+                  <option value="Admin">Admin (SIAP TKRS)</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Status</label>
+                <select class="form-select form-select-sm" id="accStatus">
+                  <option value="Aktif">Aktif</option>
+                  <option value="Nonaktif">Nonaktif</option>
+                </select>
+              </div>
+              <div class="col-md-6 d-flex align-items-end gap-2">
+                <button type="submit" id="btnSaveAcc" class="btn btn-primary btn-sm fw-semibold">
+                  <i class="bi bi-person-plus-fill me-1"></i> Simpan Akun
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="resetAccountForm()">
+                  Bersihkan
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered table-hover align-middle small mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Username</th>
+                  <th>Nama Pengguna</th>
+                  <th>Unit Kerja</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th class="text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    let CURRENT_USER = null;
+    let MASTER_EP = [];
+    let LOG_DATA = [];
+    let USERS_DATA = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initDropzone();
+      const savedSession = sessionStorage.getItem('SIAP_TKRS_USER');
+      if (savedSession) {
+        try {
+          CURRENT_USER = JSON.parse(savedSession);
+          showMainApp();
+        } catch (e) {
+          sessionStorage.removeItem('SIAP_TKRS_USER');
+        }
+      }
+    });
+
+    function parseEpKey(kodeEp, standar) {
+      const src = String(kodeEp || standar || '').toUpperCase();
+      const m = src.match(/TKRS\s*(\d+(?:\.\d+)?)(?:\s*EP\s*(\d+(?:\.\d+)?))?/i);
+      if (!m) return [9999, 9999, 9999];
+      const stdParts = String(m[1]).split('.').map(Number);
+      return [
+        stdParts[0] || 9999,
+        stdParts[1] !== undefined ? stdParts[1] : 0,
+        m[2] !== undefined ? Number(m[2]) : 0
+      ];
+    }
+
+    function compareByEpAsc(a, b) {
+      const ka = parseEpKey(a.kodeEp, a.standar);
+      const kb = parseEpKey(b.kodeEp, b.standar);
+      for (let i = 0; i < 3; i++) {
+        if (ka[i] !== kb[i]) return ka[i] - kb[i];
+      }
+      return String(a.namaDokumen || '').localeCompare(String(b.namaDokumen || ''), 'id');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUsername').value.trim();
+      const p = document.getElementById('loginPassword').value;
+      const btn = document.getElementById('btnLoginSubmit');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Memverifikasi...';
+      document.getElementById('loginAlert').innerHTML = '';
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i> Masuk Aplikasi';
+
+          if (res && res.success && res.user) {
+            CURRENT_USER = res.user;
+            sessionStorage.setItem('SIAP_TKRS_USER', JSON.stringify(CURRENT_USER));
+            showMainApp();
+          } else {
+            document.getElementById('loginAlert').innerHTML = `
+              <div class="alert alert-danger py-2 small" role="alert">
+                ${(res && res.message) || 'Login gagal.'}
+              </div>`;
+          }
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i> Masuk Aplikasi';
+          document.getElementById('loginAlert').innerHTML = `
+            <div class="alert alert-danger py-2 small" role="alert">Error server: ${err.message}</div>`;
+        })
+        .loginUser(u, p);
+    }
+
+    function handleLogout() {
+      CURRENT_USER = null;
+      sessionStorage.removeItem('SIAP_TKRS_USER');
+      document.getElementById('loginForm').reset();
+      document.getElementById('mainApp').classList.add('d-none');
+      document.getElementById('loginScreen').classList.remove('d-none');
+    }
+
+    function showMainApp() {
+      document.getElementById('loginScreen').classList.add('d-none');
+      document.getElementById('mainApp').classList.remove('d-none');
+
+      document.getElementById('navUserName').innerText = CURRENT_USER.namaLengkap;
+      document.getElementById('navUserUnit').innerText = CURRENT_USER.unitKerja;
+
+      const pengunggahField = document.getElementById('inputPengunggah');
+      if (!pengunggahField.value) {
+        pengunggahField.value = `${CURRENT_USER.namaLengkap} (${CURRENT_USER.unitKerja})`;
+      }
+
+      if (CURRENT_USER.role === 'Admin') {
+        document.getElementById('btnKelolaAkun').classList.remove('d-none');
+      } else {
+        document.getElementById('btnKelolaAkun').classList.add('d-none');
+      }
+
+      loadData();
+    }
+
+    function initDropzone() {
+      const dz = document.getElementById('dropzonePc');
+      const fileInput = document.getElementById('inputFile');
+
+      ['dragenter', 'dragover'].forEach(evt => {
+        dz.addEventListener(evt, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          dz.classList.add('dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(evt => {
+        dz.addEventListener(evt, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          dz.classList.remove('dragover');
+        });
+      });
+
+      dz.addEventListener('drop', e => {
+        const files = e.dataTransfer.files;
+        if (files && files.length > 0) {
+          const dt = new DataTransfer();
+          dt.items.add(files[0]);
+          fileInput.files = dt.files;
+          onFileSelected();
+        }
+      });
+    }
+
+    function onFileSelected() {
+      const fileInput = document.getElementById('inputFile');
+      const infoBox = document.getElementById('selectedFileInfo');
+      if (!fileInput.files || !fileInput.files.length) {
+        infoBox.classList.add('d-none');
+        return;
+      }
+      const f = fileInput.files[0];
+      const sizeKb = (f.size / 1024).toFixed(1);
+      const sizeLabel = f.size >= 1024 * 1024
+        ? `${(f.size / (1024 * 1024)).toFixed(2)} MB`
+        : `${sizeKb} KB`;
+
+      document.getElementById('fileInfoName').innerText = f.name;
+      document.getElementById('fileInfoSize').innerText = `(${sizeLabel})`;
+      infoBox.classList.remove('d-none');
+    }
+
+    function clearSelectedFile() {
+      document.getElementById('inputFile').value = '';
+      document.getElementById('selectedFileInfo').classList.add('d-none');
+    }
+
+    function loadData() {
+      google.script.run
+        .withSuccessHandler(onDataLoaded)
+        .withFailureHandler(err => showAlert('danger', 'Gagal memuat data: ' + err.message))
+        .getInitialData();
+    }
+
+    function onDataLoaded(res) {
+      if (!res) return;
+      MASTER_EP = (res.master || []).slice().sort((a, b) => compareByEpAsc({ kodeEp: a.kodeEp, standar: a.kodeStandar }, { kodeEp: b.kodeEp, standar: b.kodeStandar }));
+      LOG_DATA = (res.logs || []).slice().sort(compareByEpAsc);
+      USERS_DATA = res.users || [];
+
+      if (res.folderInfo && res.folderInfo.url) {
+        const linkFolder = document.getElementById('linkFolderInduk');
+        document.getElementById('labelFolderInduk').innerText = res.folderInfo.name;
+        linkFolder.href = res.folderInfo.url;
+        linkFolder.classList.remove('d-none');
+      }
+
+      document.getElementById('statTotalEp').innerText = res.stats.totalEp;
+      document.getElementById('statEpTerisi').innerText = res.stats.epTerisi;
+      document.getElementById('statEpBelum').innerText = res.stats.epBelum;
+      document.getElementById('statPersen').innerText = res.stats.persentase + '%';
+      document.getElementById('statProgressBar').style.width = res.stats.persentase + '%';
+      document.getElementById('statKeterangan').innerText = `${res.stats.epTerisi} dari ${res.stats.totalEp} EP memiliki dokumen`;
+
+      populateStandarDropdowns();
+      renderTable();
+      renderUsersTable();
+    }
+
+    function populateStandarDropdowns() {
+      const uniqueStandar = [];
+      const mapNama = {};
+      MASTER_EP.forEach(item => {
+        if (!mapNama[item.kodeStandar]) {
+          mapNama[item.kodeStandar] = item.namaStandar;
+          uniqueStandar.push(item.kodeStandar);
+        }
+      });
+
+      const selectForm = document.getElementById('selectStandar');
+      const selectFilter = document.getElementById('filterStandarTable');
+      const currentFormVal = selectForm.value;
+      const currentFilterVal = selectFilter.value;
+
+      selectForm.innerHTML = '<option value="">-- Pilih Standar TKRS 1 s.d. TKRS 16 --</option>';
+      selectFilter.innerHTML = '<option value="">Semua Standar TKRS</option>';
+
+      uniqueStandar.forEach(std => {
+        selectForm.innerHTML += `<option value="${std}">${std} — ${mapNama[std]}</option>`;
+        selectFilter.innerHTML += `<option value="${std}">${std}</option>`;
+      });
+
+      if (currentFormVal) selectForm.value = currentFormVal;
+      if (currentFilterVal) selectFilter.value = currentFilterVal;
+    }
+
+    function onStandarChange() {
+      const selectedStd = document.getElementById('selectStandar').value;
+      const selectEp = document.getElementById('selectEp');
+      const detailBox = document.getElementById('epDetailBox');
+
+      detailBox.classList.add('d-none');
+
+      if (!selectedStd) {
+        selectEp.innerHTML = '<option value="">-- Pilih Standar Terlebih Dahulu --</option>';
+        selectEp.disabled = true;
+        return;
+      }
+
+      const filteredEps = MASTER_EP.filter(item => item.kodeStandar === selectedStd);
+      selectEp.innerHTML = '<option value="">-- Pilih Elemen Penilaian (EP) --</option>';
+      filteredEps.forEach(ep => {
+        const isUploaded = LOG_DATA.some(l => l.kodeEp === ep.kodeEp);
+        const statusIcon = isUploaded ? '✅ ' : '⏳ ';
+        selectEp.innerHTML += `<option value="${ep.kodeEp}">${statusIcon}${ep.kodeEp} - ${ep.uraianEp.substring(0, 75)}...</option>`;
+      });
+      selectEp.disabled = false;
+    }
+
+    function onEpChange() {
+      const selectedEp = document.getElementById('selectEp').value;
+      const detailBox = document.getElementById('epDetailBox');
+
+      if (!selectedEp) {
+        detailBox.classList.add('d-none');
+        return;
+      }
+
+      const epObj = MASTER_EP.find(item => item.kodeEp === selectedEp);
+      if (epObj) {
+        document.getElementById('textUraianEp').innerText = epObj.uraianEp;
+        document.getElementById('textDokumenWajib').innerText = epObj.dokumenWajib;
+        detailBox.classList.remove('d-none');
+      }
+    }
+
+    function handleUpload(e) {
+      e.preventDefault();
+
+      const standar = document.getElementById('selectStandar').value;
+      const kodeEp = document.getElementById('selectEp').value;
+      const namaDokumen = document.getElementById('inputNamaDokumen').value.trim();
+      const jenisDokumen = document.getElementById('selectJenisDokumen').value;
+      const pengunggah = document.getElementById('inputPengunggah').value.trim();
+      const fileInput = document.getElementById('inputFile');
+      const replaceRowNumber = document.getElementById('replaceRowNumber').value;
+
+      if (!fileInput.files || !fileInput.files.length) {
+        showAlert('warning', 'Silakan pilih file dari PC atau laptop terlebih dahulu.');
+        return;
+      }
+
+      const file = fileInput.files[0];
+      if (file.size > 15 * 1024 * 1024) {
+        showAlert('danger', 'Ukuran file melebihi batas maksimal 15 MB untuk unggahan via Web App.');
+        return;
+      }
+
+      document.getElementById('uploadProgressWrapper').classList.remove('d-none');
+      document.getElementById('btnSubmitUpload').disabled = true;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const payload = {
+          standar: standar,
+          kodeEp: kodeEp,
+          namaDokumen: namaDokumen,
+          jenisDokumen: jenisDokumen,
+          pengunggah: pengunggah,
+          originalFileName: file.name,
+          mimeType: file.type,
+          base64Data: event.target.result,
+          replaceRowNumber: replaceRowNumber
+        };
+
+        google.script.run
+          .withSuccessHandler(res => {
+            document.getElementById('uploadProgressWrapper').classList.add('d-none');
+            document.getElementById('btnSubmitUpload').disabled = false;
+
+            if (res && res.success) {
+              showAlert('success', res.message);
+              resetFormMode();
+              onDataLoaded(res.data);
+            } else {
+              showAlert('danger', (res && res.message) || 'Gagal mengunggah dokumen.');
+            }
+          })
+          .withFailureHandler(err => {
+            document.getElementById('uploadProgressWrapper').classList.add('d-none');
+            document.getElementById('btnSubmitUpload').disabled = false;
+            showAlert('danger', 'Terjadi kesalahan server: ' + err.message);
+          })
+          .uploadDokumenTKRS(payload);
+      };
+
+      reader.onerror = function() {
+        document.getElementById('uploadProgressWrapper').classList.add('d-none');
+        document.getElementById('btnSubmitUpload').disabled = false;
+        showAlert('danger', 'Gagal membaca file dari PC/laptop.');
+      };
+
+      reader.readAsDataURL(file);
+    }
+
+    function renderTable() {
+      const keyword = document.getElementById('searchInput').value.toLowerCase();
+      const filterStd = document.getElementById('filterStandarTable').value;
+      const sortOrder = document.getElementById('sortOrderTable').value;
+      const tbody = document.getElementById('tableBody');
+
+      let filtered = LOG_DATA.filter(row => {
+        const matchStd = !filterStd || row.standar === filterStd;
+        const matchKey = !keyword ||
+          row.kodeEp.toLowerCase().includes(keyword) ||
+          row.namaDokumen.toLowerCase().includes(keyword) ||
+          row.pengunggah.toLowerCase().includes(keyword) ||
+          row.namaFile.toLowerCase().includes(keyword);
+        return matchStd && matchKey;
+      });
+
+      if (sortOrder === 'ep_desc') {
+        filtered = filtered.slice().sort((a, b) => compareByEpAsc(b, a));
+      } else if (sortOrder === 'newest') {
+        filtered = filtered.slice().sort((a, b) => Number(b.rowNumber || 0) - Number(a.rowNumber || 0));
+      } else {
+        filtered = filtered.slice().sort(compareByEpAsc);
+      }
+
+      document.getElementById('badgeTotalFile').innerText = `${filtered.length} Dokumen`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="text-center py-4 text-muted">
+              <i class="bi bi-folder2-open fs-3 d-block mb-1"></i>
+              Belum ada dokumen yang sesuai filter pencarian.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(row => {
+        let badgeClass = 'badge-lainnya';
+        if (row.jenisDokumen.includes('Regulasi')) badgeClass = 'badge-regulasi';
+        else if (row.jenisDokumen.includes('Bukti')) badgeClass = 'badge-bukti';
+
+        return `
+          <tr>
+            <td class="fw-bold text-primary text-nowrap">${row.kodeEp}</td>
+            <td>
+              <div class="fw-semibold text-dark">${row.namaDokumen}</div>
+              <div class="text-muted" style="font-size: 0.75rem;"><i class="bi bi-paperclip"></i> ${row.namaFile}</div>
+            </td>
+            <td><span class="badge ${badgeClass}">${row.jenisDokumen}</span></td>
+            <td>
+              <div class="fw-semibold">${row.pengunggah}</div>
+              <div class="text-muted" style="font-size: 0.72rem;">${row.timestamp}</div>
+            </td>
+            <td>
+              <select class="form-select form-select-sm py-0 px-2" style="font-size: 0.75rem; width: 135px;" onchange="changeStatus(${row.rowNumber}, this.value)">
+                <option value="Menunggu Review" ${row.status === 'Menunggu Review' ? 'selected' : ''}>Menunggu Review</option>
+                <option value="Terverifikasi" ${row.status === 'Terverifikasi' ? 'selected' : ''}>Terverifikasi</option>
+                <option value="Perlu Revisi" ${row.status === 'Perlu Revisi' ? 'selected' : ''}>Perlu Revisi</option>
+              </select>
+            </td>
+            <td class="text-center text-nowrap">
+              <a href="${row.linkDrive}" target="_blank" class="btn btn-outline-primary btn-sm" title="Lihat File di Google Drive">
+                <i class="bi bi-eye-fill"></i>
+              </a>
+              <button type="button" class="btn btn-outline-warning btn-sm" title="Ganti File" onclick="prepareReplace(${row.rowNumber})">
+                <i class="bi bi-arrow-repeat"></i>
+              </button>
+              <button type="button" class="btn btn-outline-danger btn-sm" title="Hapus Dokumen" onclick="confirmDelete(${row.rowNumber}, '${row.namaDokumen.replace(/'/g, "\\'")}')">
+                <i class="bi bi-trash-fill"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function prepareReplace(rowNumber) {
+      const item = LOG_DATA.find(r => r.rowNumber === rowNumber);
+      if (!item) return;
+
+      document.getElementById('replaceRowNumber').value = rowNumber;
+      document.getElementById('selectStandar').value = item.standar;
+      onStandarChange();
+      document.getElementById('selectEp').value = item.kodeEp;
+      onEpChange();
+      document.getElementById('inputNamaDokumen').value = item.namaDokumen;
+      document.getElementById('selectJenisDokumen').value = item.jenisDokumen;
+      document.getElementById('inputPengunggah').value = item.pengunggah;
+      clearSelectedFile();
+
+      document.getElementById('formTitle').innerHTML = `<i class="bi bi-arrow-repeat me-2 text-warning"></i>Ganti File: ${item.kodeEp}`;
+      document.getElementById('btnBatalGanti').classList.remove('d-none');
+      document.getElementById('btnSubmitUpload').innerHTML = `<i class="bi bi-check-circle me-2"></i>Simpan Penggantian File`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showAlert('info', `Mode Ganti File aktif untuk <b>${item.kodeEp} (${item.namaDokumen})</b>. Silakan pilih file baru dari PC/laptop lalu klik Simpan.`);
+    }
+
+    function resetFormMode() {
+      document.getElementById('uploadForm').reset();
+      document.getElementById('replaceRowNumber').value = '';
+      clearSelectedFile();
+      if (CURRENT_USER) {
+        document.getElementById('inputPengunggah').value = `${CURRENT_USER.namaLengkap} (${CURRENT_USER.unitKerja})`;
+      }
+      document.getElementById('selectEp').disabled = true;
+      document.getElementById('selectEp').innerHTML = '<option value="">-- Pilih Standar Terlebih Dahulu --</option>';
+      document.getElementById('epDetailBox').classList.add('d-none');
+      document.getElementById('formTitle').innerHTML = `<i class="bi bi-laptop me-2"></i>Unggah Dokumen dari PC / Laptop`;
+      document.getElementById('btnBatalGanti').classList.add('d-none');
+      document.getElementById('btnSubmitUpload').innerHTML = `<i class="bi bi-cloud-upload me-2"></i>Unggah & Simpan Dokumen`;
+    }
+
+    function confirmDelete(rowNumber, namaDok) {
+      if (confirm(`Apakah Anda yakin ingin menghapus dokumen "${namaDok}"?\nFile di Google Drive juga akan dipindahkan ke Sampah.`)) {
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res && res.success) {
+              showAlert('success', res.message);
+              onDataLoaded(res.data);
+            } else {
+              showAlert('danger', (res && res.message) || 'Gagal menghapus dokumen.');
+            }
+          })
+          .withFailureHandler(err => showAlert('danger', 'Error: ' + err.message))
+          .deleteLogAndFile(rowNumber);
+      }
+    }
+
+    function changeStatus(rowNumber, newStatus) {
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res && res.success) {
+            showAlert('success', `Status verifikasi diperbarui menjadi "${newStatus}".`);
+            onDataLoaded(res.data);
+          }
+        })
+        .withFailureHandler(err => showAlert('danger', 'Gagal mengubah status: ' + err.message))
+        .updateStatusVerifikasi(rowNumber, newStatus);
+    }
+
+    function renderUsersTable() {
+      const tbody = document.getElementById('usersTableBody');
+      if (!tbody) return;
+      if (!USERS_DATA.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Belum ada akun terdaftar.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = USERS_DATA.map(u => `
+        <tr>
+          <td class="fw-semibold">${u.username}</td>
+          <td>${u.namaLengkap}</td>
+          <td>${u.unitKerja}</td>
+          <td><span class="badge ${u.role === 'Admin' ? 'bg-primary' : 'bg-secondary'}">${u.role}</span></td>
+          <td><span class="badge ${u.statusAktif === 'Aktif' ? 'bg-success' : 'bg-danger'}">${u.statusAktif}</span></td>
+          <td class="text-center text-nowrap">
+            <button type="button" class="btn btn-outline-warning btn-sm py-0 px-1" onclick="editAccount('${u.username.replace(/'/g, "\\'")}')" title="Edit">
+              <i class="bi bi-pencil-square"></i>
+            </button>
+            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1" onclick="removeAccount(${u.rowNumber}, '${u.username.replace(/'/g, "\\'")}')" title="Hapus">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function editAccount(username) {
+      const acc = USERS_DATA.find(u => u.username === username);
+      if (!acc) return;
+      document.getElementById('accUsername').value = acc.username;
+      document.getElementById('accPassword').value = '';
+      document.getElementById('accPassword').placeholder = 'Kosongkan jika tidak ubah password';
+      document.getElementById('accNama').value = acc.namaLengkap;
+      document.getElementById('accUnit').value = acc.unitKerja;
+      document.getElementById('accRole').value = acc.role;
+      document.getElementById('accStatus').value = acc.statusAktif;
+    }
+
+    function resetAccountForm() {
+      document.getElementById('akunForm').reset();
+      document.getElementById('accPassword').placeholder = 'Isi untuk akun baru / reset';
+    }
+
+    function handleSaveAccount(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveAcc');
+      btn.disabled = true;
+
+      const payload = {
+        username: document.getElementById('accUsername').value.trim(),
+        password: document.getElementById('accPassword').value,
+        namaLengkap: document.getElementById('accNama').value.trim(),
+        unitKerja: document.getElementById('accUnit').value.trim(),
+        role: document.getElementById('accRole').value,
+        statusAktif: document.getElementById('accStatus').value
+      };
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          const alertBox = document.getElementById('modalAkunAlert');
+          if (res && res.success) {
+            USERS_DATA = res.users || USERS_DATA;
+            renderUsersTable();
+            resetAccountForm();
+            alertBox.innerHTML = `<div class="alert alert-success py-2 small">${res.message}</div>`;
+          } else {
+            alertBox.innerHTML = `<div class="alert alert-danger py-2 small">${(res && res.message) || 'Gagal menyimpan akun.'}</div>`;
+          }
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          document.getElementById('modalAkunAlert').innerHTML = `<div class="alert alert-danger py-2 small">Error: ${err.message}</div>`;
+        })
+        .saveUserAccount(payload);
+    }
+
+    function removeAccount(rowNumber, username) {
+      if (!confirm(`Hapus akun "${username}"?`)) return;
+      google.script.run
+        .withSuccessHandler(res => {
+          const alertBox = document.getElementById('modalAkunAlert');
+          if (res && res.success) {
+            USERS_DATA = res.users || USERS_DATA;
+            renderUsersTable();
+            alertBox.innerHTML = `<div class="alert alert-success py-2 small">${res.message}</div>`;
+          } else {
+            alertBox.innerHTML = `<div class="alert alert-danger py-2 small">${(res && res.message) || 'Gagal menghapus akun.'}</div>`;
+          }
+        })
+        .deleteUserAccount(rowNumber, username);
+    }
+
+    function showAlert(type, message) {
+      const container = document.getElementById('alertContainer');
+      container.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show shadow-sm" role="alert">
+          ${message}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
